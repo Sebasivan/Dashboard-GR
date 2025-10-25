@@ -1,0 +1,354 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Dashboard - Recetario Mágico</title>
+<script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+<script src="https://cdn.jsdelivr.net/npm/frappe-gantt/dist/frappe-gantt.min.js"></script>
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/frappe-gantt/dist/frappe-gantt.css">
+<style>
+  body {
+    font-family: 'Poppins', sans-serif;
+    background-color: #d0ebff;
+    color: #333;
+    margin: 0;
+    padding: 0;
+  }
+  header {
+    background-color: #74c0fc;
+    color: #fff;
+    padding: 20px;
+    text-align: center;
+    border-bottom: 3px solid #4dabf7;
+  }
+  header h1 { margin:0 0 5px 0; font-size:2em; }
+  header p { margin:2px 0; font-size:0.95em; }
+  .section {
+    margin: 20px auto;
+    padding: 20px;
+    background-color: #ffffff;
+    border-radius: 15px;
+    box-shadow: 0 0 15px rgba(0,0,0,0.08);
+    max-width: 1200px;
+  }
+  h2 {
+    color: #1c7ed6;
+    border-left: 5px solid #1c7ed6;
+    padding-left: 10px;
+    margin-bottom: 15px;
+  }
+  .indicators {
+    display: grid;
+    grid-template-columns: repeat(3, 1fr);
+    gap: 15px;
+  }
+  .indicator-box {
+    background: #f1f3f5;
+    border-radius: 12px;
+    padding: 15px;
+  }
+  .indicator-box h3 { margin: 0 0 10px 0; font-size: 1.1em; color: #339af0; }
+  .progress-bar { background-color: #e9ecef; border-radius: 12px; height: 22px; margin-bottom: 10px; overflow: hidden; }
+  .progress { height: 100%; text-align: right; padding-right: 5px; color: #fff; line-height: 22px; font-weight: bold; }
+  .green { background-color: #51cf66; }
+  .yellow { background-color: #fcc419; }
+  .red { background-color: #ff6b6b; }
+
+  .charts-container {
+    display: grid;
+    grid-template-columns: repeat(2, 1fr);
+    grid-template-rows: repeat(2, 350px); /* Tamaño igual para todos */
+    gap: 20px;
+  }
+
+  canvas {
+    background: #f1f3f5;
+    border-radius: 12px;
+    padding: 10px;
+    width: 100% !important;
+    height: 100% !important;
+  }
+
+  table { width: 100%; border-collapse: collapse; margin-top: 10px; }
+  th, td { padding: 10px; text-align: left; border-bottom: 1px solid #dee2e6; font-size: 0.95em; }
+  th { background-color: #339af0; color: #fff; }
+  .trabajo-table td, .trabajo-table th { text-align:left; }
+  .sub-section ul { list-style: none; padding: 0; }
+  .sub-section ul li { margin-bottom: 8px; font-size: 0.95em; }
+  .emote { font-size: 1.3em; margin-right: 8px; }
+
+  .timeline-container {
+  margin-top: 20px;
+  display: none;
+  height: 400px; /* Importante: da espacio a la gráfica */
+}
+
+  
+
+  .btn-timeline {
+    background-color: #339af0;
+    color: white;
+    border: none;
+    padding: 10px 18px;
+    font-size: 1em;
+    border-radius: 8px;
+    cursor: pointer;
+    margin-top: 10px;
+  }
+
+  .btn-timeline:hover { background-color: #1c7ed6; }
+</style>
+</head>
+<body>
+
+<header>
+  <h1>Recetario Mágico</h1>
+  <p><strong>Equipo:</strong> Alberto Rangel, Mario Duque, Josué Estrada, Emiliano De Gracia, Iván Ovalles</p>
+  <p><strong>Fecha:</strong> 17/10/2025</p>
+  <p><strong>Estado General:</strong> En desarrollo (45% completado)</p>
+</header>
+
+<!-- Indicadores Visuales -->
+<div class="section">
+  <h2>Indicadores Visuales</h2>
+  <div class="indicators">
+    <!-- Repetimos los indicadores como antes -->
+    <div class="indicator-box">
+      <h3>Avance General</h3>
+      <div class="progress-bar"><div class="progress yellow" style="width:45%">45%</div></div>
+      <ul>
+        <li>Buen desarrollo del módulo principal de recetas y login</li>
+        <li>Interfaz en revisión de usabilidad</li>
+        <li>Falta integración completa frontend-backend</li>
+        <li>Se prevé alcanzar 70% en próxima iteración</li>
+      </ul>
+    </div>
+    <div class="indicator-box">
+      <h3>Cronograma</h3>
+      <div class="progress-bar"><div class="progress yellow" style="width:50%">50%</div></div>
+      <ul>
+        <li>10/20 tareas completadas</li>
+        <li>Pruebas unitarias iniciadas</li>
+        <li>Conexión con DB pendiente</li>
+      </ul>
+    </div>
+    <div class="indicator-box">
+      <h3>Riesgos</h3>
+      <div class="progress-bar"><div class="progress green" style="width:80%">Controlado</div></div>
+      <ul>
+        <li>Conflictos en GitHub resueltos</li>
+        <li>Canal de comunicación establecido</li>
+        <li>No hay incidentes críticos</li>
+      </ul>
+    </div>
+    <div class="indicator-box">
+      <h3>Calidad</h3>
+      <div class="progress-bar"><div class="progress green" style="width:85%">Óptima</div></div>
+      <ul>
+        <li>Módulos sin errores graves</li>
+        <li>Código documentado y legible</li>
+        <li>Interfaces consistentes</li>
+      </ul>
+    </div>
+    <div class="indicator-box">
+      <h3>Presupuesto</h3>
+      <div class="progress-bar"><div class="progress green" style="width:80%">Estable</div></div>
+      <ul>
+        <li>Recursos técnicos dentro del límite</li>
+        <li>No se requiere gasto extra</li>
+        <li>Tiempo invertido según lo estimado</li>
+      </ul>
+    </div>
+    <div class="indicator-box">
+      <h3>Comunicación y Coordinación</h3>
+      <div class="progress-bar"><div class="progress green" style="width:95%">Activa y Eficaz</div></div>
+      <ul>
+        <li>6 reuniones realizadas</li>
+        <li>Objetivos semanales acordados</li>
+        <li>Flujo constante con PM y desarrolladores</li>
+      </ul>
+    </div>
+  </div>
+</div>
+
+<!-- Gráficos -->
+<div class="section charts-container">
+  <canvas id="avanceChart"></canvas>
+  <canvas id="modulosChart"></canvas>
+  <canvas id="riesgosChart"></canvas>
+  <canvas id="tiempoChart"></canvas>
+</div>
+
+<!-- Panel de Comunicación -->
+<div class="section">
+  <h2>📡 Panel de Comunicación</h2>
+  <table class="trabajo-table">
+    <tr>
+      <th>Interesado</th>
+      <th>Tipo de Información</th>
+      <th>Canal</th>
+      <th>Frecuencia</th>
+      <th>Responsable</th>
+    </tr>
+    <tr>
+      <td>Project Manager</td>
+      <td>Avance de cada módulo, cumplimiento del cronograma, riesgos y problemas técnicos</td>
+      <td>Reuniones semanales por Discord, reportes de progreso en documentos compartidos</td>
+      <td>Semanal</td>
+      <td>Josué</td>
+    </tr>
+    <tr>
+      <td>Equipo de Desarrollo</td>
+      <td>Tareas asignadas, dependencias técnicas, errores detectados, objetivos semanales</td>
+      <td>Discord, repositorio GitHub, comunicación directa entre pares</td>
+      <td>Diaria</td>
+      <td>Josué</td>
+    </tr>
+    <tr>
+      <td>Administrador de Base de Datos</td>
+      <td>Cambios en los modelos de datos, requerimientos de backend, reportes de rendimiento y pruebas</td>
+      <td>Discord, documentación técnica compartida</td>
+      <td>Semanal</td>
+      <td>Equipo</td>
+    </tr>
+    <tr>
+      <td>Tester</td>
+      <td>Estado de los módulos, bugs reportados y corregidos, resultados de pruebas</td>
+      <td>Discord, documentos en Google Drive</td>
+      <td>Semanal</td>
+      <td>Emiliano</td>
+    </tr>
+    <tr>
+      <td>Usuarios finales (cocineros, aficionados, estudiantes)</td>
+      <td>Experiencia de uso, facilidad de navegación, acceso a recetas filtradas y bien presentadas</td>
+      <td>Encuestas o pruebas piloto al final del desarrollo</td>
+      <td>Al cierre de cada fase de desarrollo</td>
+      <td>Equipo</td>
+    </tr>
+    <tr>
+      <td>Evaluador/Docente del proyecto</td>
+      <td>Cumplimiento de objetivos, avance técnico, documentación y presentación final</td>
+      <td>Informes y entregables en plataforma académica o correo electrónico</td>
+      <td>Por entregas</td>
+      <td>Josué</td>
+    </tr>
+  </table>
+</div>
+
+<!-- Trabajo en Desarrollo y Posterior -->
+<div class="section">
+  <h2>Trabajo en Desarrollo y Posterior</h2>
+  <table class="trabajo-table">
+    <tr><th>Fase</th><th>Tarea</th><th>Avance</th></tr>
+    <tr><td>Desarrollo</td><td>Configuración del entorno de desarrollo</td><td>En desarrollo</td></tr>
+    <tr><td>Desarrollo</td><td>Desarrollo del módulo de registro y login de usuarios, añadir producto</td><td>En desarrollo</td></tr>
+    <tr><td>Desarrollo</td><td>Desarrollo del módulo de categorías y organización de recetas</td><td>En desarrollo</td></tr>
+    <tr><td>Desarrollo</td><td>Desarrollo del sistema de búsqueda (por nombre, ingredientes, tipo de comida)</td><td>En desarrollo</td></tr>
+    <tr><td>Desarrollo</td><td>Desarrollo del módulo de recetas favoritas y perfil del usuario</td><td>Por empezar</td></tr>
+    <tr><td>Desarrollo</td><td>Implementación del panel de administración y gestión de datos</td><td>Por empezar</td></tr>
+    <tr><td>Pruebas</td><td>Pruebas unitarias de los módulos desarrollados</td><td>Por empezar</td></tr>
+    <tr><td>Pruebas</td><td>Pruebas de integración</td><td>Por empezar</td></tr>
+    <tr><td>Pruebas</td><td>Monitorizar el rendimiento</td><td>Por empezar</td></tr>
+    <tr><td>Pruebas</td><td>Revisión final y documentación</td><td>Por empezar</td></tr>
+    <tr><td>Despliegue</td><td>Deploy del proyecto</td><td>Por empezar</td></tr>
+    <tr><td>Despliegue</td><td>Presentación del sistema y retroalimentación final</td><td>Por empezar</td></tr>
+  </table>
+
+</div>
+
+<!-- Observaciones y Próximos pasos -->
+<div class="section sub-section">
+  <h2>📌 Observaciones</h2>
+  <ul>
+    <li>🕒 Ritmo del cronograma podría optimizarse</li>
+    <li>✅ Riesgos mitigados, alta calidad en resultados</li>
+    <li>💰 Presupuesto dentro del rango planificado</li>
+  </ul>
+</div>
+
+<div class="section sub-section">
+  <h2>🚀 Próximos Pasos</h2>
+  <ul>
+    <li>📝 Completar tareas restantes del cronograma intermedio</li>
+    <li>🔗 Iniciar integración frontend-backend</li>
+    <li>👥 Realizar pruebas de usabilidad con usuarios piloto</li>
+    <li>📄 Elaborar informe técnico de mitad de proyecto</li>
+  </ul>
+</div>
+
+<script>
+  // Gráficos
+Chart.defaults.font.size = 35; 
+
+  new Chart(document.getElementById('avanceChart'), {
+    type: 'doughnut',
+    data: { labels: ['Completado', 'Pendiente'], datasets: [{data: [45, 55], backgroundColor: ['#339af0', '#d0ebff']}] },
+    options: { plugins: { title: { display: true, text: 'Avance General', color:'#333' } }, responsive:true, maintainAspectRatio:false }
+  });
+
+  new Chart(document.getElementById('modulosChart'), {
+    type: 'bar',
+    data: {
+      labels: ['Registro','Inicio sesión','Perfil','Gestión recetas','Categorías','Favoritas','Búsqueda','Administración'],
+      datasets: [{label:'Avance %', data:[75,68,62,38,33,28,35,37], backgroundColor:['#74c0fc','#ffa94d','#63e6be','#ff8787','#b197fc','#ffb3d9','#ffd43b','#69db7c'] }]
+    },
+    options: { indexAxis: 'y', plugins:{title:{display:true,text:'Progreso por Módulos', color:'#333'}}, scales:{x:{max:100}}, responsive:true, maintainAspectRatio:false }
+  });
+
+  new Chart(document.getElementById('riesgosChart'), {
+    type: 'bubble',
+    data: {
+      datasets:[
+        {label:'Conflictos GitHub', data:[{x:2,y:3,r:15}], backgroundColor:'#51cf66'},
+        {label:'Fallas integración', data:[{x:3,y:4,r:20}], backgroundColor:'#fcc419'},
+        {label:'Problemas comunicación', data:[{x:2,y:3,r:15}], backgroundColor:'#51cf66'},
+        {label:'Bajo rendimiento DB', data:[{x:3,y:3.5,r:18}], backgroundColor:'#fcc419'},
+        {label:'Desviación cronograma', data:[{x:3,y:3,r:18}], backgroundColor:'#fcc419'}
+      ]
+    },
+    options:{plugins:{title:{display:true,text:'Nube de Riesgos', color:'#333'}}, responsive:true, maintainAspectRatio:false}
+  });
+
+  new Chart(document.getElementById('tiempoChart'), {
+    type:'doughnut',
+    data:{labels:['Desarrollo','Testing','Documentación','Reuniones','Revisiones'], datasets:[{data:[45,10,25,10,10], backgroundColor:['#339af0','#51cf66','#fcc419','#ff8787','#b197fc']}]},
+    options:{plugins:{title:{display:true,text:'Distribución de Tiempo', color:'#333'}}, responsive:true, maintainAspectRatio:false}
+  });
+
+  // Función línea de tiempo
+let timelineVisible = false;
+let gantt = null;
+
+function mostrarTimeline() {
+  const timelineDiv = document.getElementById('timeline');
+
+  if (!timelineVisible) {
+    timelineDiv.style.display = 'block';
+    const tasks = [
+      {id:'1', name:'Configuración del entorno', start:'2025-10-17', end:'2025-10-18', progress:50},
+      {id:'2', name:'Registro/Login', start:'2025-10-18', end:'2025-10-20', progress:50},
+      {id:'3', name:'Categorías', start:'2025-10-20', end:'2025-10-22', progress:50},
+      {id:'4', name:'Búsqueda', start:'2025-10-22', end:'2025-10-24', progress:50},
+      {id:'5', name:'Favoritas/Perfil', start:'2025-10-24', end:'2025-10-26', progress:0},
+      {id:'6', name:'Panel Admin', start:'2025-10-26', end:'2025-10-28', progress:0},
+      {id:'7', name:'Pruebas Unitarias', start:'2025-10-28', end:'2025-10-29', progress:0},
+      {id:'8', name:'Pruebas Integración', start:'2025-10-29', end:'2025-10-30', progress:0},
+      {id:'9', name:'Monitorizar rendimiento', start:'2025-10-30', end:'2025-10-31', progress:0},
+      {id:'10', name:'Revisión final', start:'2025-10-31', end:'2025-11-01', progress:0},
+      {id:'11', name:'Deploy', start:'2025-11-01', end:'2025-11-02', progress:0},
+      {id:'12', name:'Presentación final', start:'2025-11-02', end:'2025-11-03', progress:0}
+    ];
+
+    gantt = new Gantt("#timeline", tasks, { view_mode:'Day', bar_height:25, padding:25 });
+    timelineVisible = true;
+  } else {
+    // Alterna visibilidad
+    timelineDiv.style.display = timelineDiv.style.display === 'none' ? 'block' : 'none';
+  }
+}
+
+</script>
+
+</body>
+</html>
